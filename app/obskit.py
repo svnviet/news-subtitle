@@ -104,6 +104,16 @@ class ObskitReporter:
             logger.warning('obskit metrics port %s unavailable (%s); continuing without Prometheus', port, error)
             os.environ.pop('OBSKIT_METRICS_PORT', None)
 
+    def mount_metrics(self, app):
+        """GET /metrics (Prometheus, open like /health; the service listens on localhost only). No-op when
+        the SDK is inactive or svn-obskit[metrics] is not installed."""
+        if self._obs is None:
+            return
+        try:
+            self._obs.mount_metrics(app)
+        except Exception as error:  # noqa: BLE001
+            logger.warning('obskit metrics route not mounted: %s: %s', type(error).__name__, error)
+
     def stop(self):
         obs, self._obs = self._obs, None  # idempotent: shutdown and atexit may both call
         if obs is None:
@@ -118,6 +128,7 @@ class ObskitReporter:
 async def observability_lifespan(app: FastAPI):
     reporter = ObskitReporter()
     reporter.start()
+    reporter.mount_metrics(app)
     app.state.obs = reporter
     try:
         yield

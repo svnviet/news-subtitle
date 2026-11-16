@@ -11,7 +11,9 @@ AUTH_HEADERS = {'X-API-Key': os.environ['SUBTITLE_SERVICE_API_KEY']}
 def test_health_does_not_require_api_key():
     response = client.get('/health')
     assert response.status_code == 200
-    assert response.json() == {'status': 'ok'}
+    body = response.json()
+    assert body['status'] == 'ok'
+    assert isinstance(body['system'], dict)
 
 
 def test_v1_route_rejects_missing_api_key():

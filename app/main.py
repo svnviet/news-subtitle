@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.ass_renderer import render_ass
 from app.auth import require_api_key
+from app.health import system_stats
 from app.models import (
     GenerateTrackRequest,
     GenerateTrackResponse,
@@ -37,7 +38,7 @@ v1 = APIRouter(prefix='/v1', dependencies=[Depends(require_api_key)])
 
 @app.get('/health')
 def health():
-    return {'status': 'ok'}
+    return {'status': 'ok', 'system': system_stats()}
 
 
 @v1.post('/transcribe', response_model=TranscribeResponse)
