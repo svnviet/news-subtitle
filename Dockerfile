@@ -11,10 +11,10 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Optional OBS SDK: installed only if scripts/fetch-obskit-wheel.sh put a wheel in vendor/ (fail-open otherwise).
-COPY vendor/ /tmp/vendor/
-RUN if ls /tmp/vendor/svn_obskit-*.whl >/dev/null 2>&1; then \
-      pip install --no-cache-dir "$(ls /tmp/vendor/svn_obskit-*.whl | head -1)[metrics,otel]"; fi
+# Observability SDK (public on PyPI since 0.3.0; fail-open at runtime if it is absent). Kept apart from
+# requirements.txt so its pin can be bumped on its own.
+COPY requirements-obs.txt .
+RUN pip install --no-cache-dir -r requirements-obs.txt
 
 COPY app ./app
 

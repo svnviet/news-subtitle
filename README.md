@@ -111,10 +111,6 @@ Reports to the shared OBS platform as service `subtitle-service`, instance `subt
 no `OBSKIT_*` config, an invalid/unstable `OBSKIT_INSTANCE_ID` or an unreachable platform just means no
 reporting -- it never affects a subtitle request. See `.env.example` for the variables and `app/obskit.py`.
 
-The SDK is a private package: run `scripts/fetch-obskit-wheel.sh` once (uses your git credentials), then
-install the wheel -- the Docker image does it automatically from `vendor/`; for the NSSM-hosted instance:
-
-```bash
-.venv/Scripts/pip install "vendor/svn_obskit-<version>-py3-none-any.whl[metrics,otel]"
-```
+The SDK is public on PyPI (`svn-obskit>=0.3.0`, pinned in `requirements-obs.txt`): `pip install -r requirements-obs.txt`;
+the Docker image installs it from there.
 
