@@ -11,6 +11,11 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Optional OBS SDK: installed only if scripts/fetch-obskit-wheel.sh put a wheel in vendor/ (fail-open otherwise).
+COPY vendor/ /tmp/vendor/
+RUN if ls /tmp/vendor/svn_obskit-*.whl >/dev/null 2>&1; then \
+      pip install --no-cache-dir "$(ls /tmp/vendor/svn_obskit-*.whl | head -1)[metrics,otel]"; fi
+
 COPY app ./app
 
 ENV WHISPER_MODEL_SIZE=medium \

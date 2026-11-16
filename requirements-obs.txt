@@ -1,0 +1,6 @@
+# Optional observability SDK (private repo -- needs GitHub access to install). Pinned to a release tag.
+# `metrics` = Prometheus, `otel` = trace export (active only when OBSKIT_OTLP_ENDPOINT is set).
+# Kept out of requirements.txt so builds without GitHub creds still work. For Docker, run
+# scripts/fetch-obskit-wheel.sh once: the image installs vendor/*.whl when present (no creds in the build).
+# On the NSSM-hosted instance: `.venv\Scripts\pip install "vendor\svn_obskit-<ver>-py3-none-any.whl[metrics,otel]"`.
+svn-obskit[metrics,otel] @ git+https://github.com/svnviet/observability-sdk.git@v0.2.0

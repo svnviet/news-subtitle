@@ -16,12 +16,17 @@ from app.models import (
     SceneBounds,
     TranscribeResponse,
 )
+from app.obskit import SERVICE_NAME, observability_lifespan, will_register
 from app.subtitle_track import build_subtitle_track
 from app.whisper_timing import model_name, transcribe_word_timings
 
 logger = logging.getLogger('subtitle-service')
 
-app = FastAPI(title='Vimo-ai Subtitle Service', version='0.1.0')
+app = FastAPI(title='Vimo-ai Subtitle Service', version='0.1.0', lifespan=observability_lifespan)
+if will_register():
+    from svn_obskit.middleware.fastapi import ObservabilityMiddleware
+
+    app.add_middleware(ObservabilityMiddleware, service_name=SERVICE_NAME)
 
 # /health stays open (no API key) -- it's meant for infra liveness probes
 # (Docker HEALTHCHECK, a process supervisor) that shouldn't need a secret

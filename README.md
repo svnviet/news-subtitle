@@ -103,3 +103,18 @@ The NestJS side (`server/src/video/`) needs a small HTTP client calling `/v1/sub
 their duplicated `assTime`/`assText`/`assHeader` blocks. Deliberately not built yet — wiring details
 (base URL/port, how this service is deployed/reached from the Windows host, timeout/retry policy)
 depend on where this ends up deployed, which isn't decided yet.
+
+## Observability (svn-obskit)
+
+Reports to the shared OBS platform as service `subtitle-service`, instance `subtitle-service-api`
+(heartbeat, plus `ObservabilityMiddleware` for trace/correlation ids and JSON logs). Fail-open: no SDK,
+no `OBSKIT_*` config, an invalid/unstable `OBSKIT_INSTANCE_ID` or an unreachable platform just means no
+reporting -- it never affects a subtitle request. See `.env.example` for the variables and `app/obskit.py`.
+
+The SDK is a private package: run `scripts/fetch-obskit-wheel.sh` once (uses your git credentials), then
+install the wheel -- the Docker image does it automatically from `vendor/`; for the NSSM-hosted instance:
+
+```bash
+.venv/Scripts/pip install "vendor/svn_obskit-<version>-py3-none-any.whl[metrics,otel]"
+```
+

@@ -12,3 +12,7 @@ __pycache__/
 # the deployment machine -- runtime output, not source)
 service.log
 service-*.log
+
+# svn-obskit wheel built by scripts/fetch-obskit-wheel.sh
+vendor/*.whl
+vendor/.obskit-src/
