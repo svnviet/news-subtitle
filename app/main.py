@@ -18,12 +18,15 @@ from app.models import (
     TranscribeResponse,
 )
 from app.obskit import SERVICE_NAME, observability_lifespan, will_register
+from app.request_logging import RequestLoggingMiddleware
 from app.subtitle_track import build_subtitle_track
 from app.whisper_timing import model_name, transcribe_word_timings
 
 logger = logging.getLogger('subtitle-service')
 
 app = FastAPI(title='Vimo-ai Subtitle Service', version='0.1.0', lifespan=observability_lifespan)
+# Added first = inner: ObservabilityMiddleware (added last, outermost) has already set the trace context.
+app.add_middleware(RequestLoggingMiddleware)
 if will_register():
     from svn_obskit.middleware.fastapi import ObservabilityMiddleware
 
