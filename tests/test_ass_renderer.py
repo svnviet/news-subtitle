@@ -25,3 +25,14 @@ def test_text_escaping_for_ass_special_characters():
     track = [SubtitleEvent(scene_id='scene_01', text='A {B} \\C\nD', start_ms=0, end_ms=1000)]
     ass = render_ass(track, width=1080, height=1920)
     assert 'A \\{B\\} \\\\C\\ND' in ass
+
+
+def test_style_has_no_opaque_background_box():
+    # BorderStyle 3 draws an opaque box behind the text that blacks out the picture; legibility comes from an
+    # outline + shadow (BorderStyle 1) instead.
+    from app.ass_renderer import render_ass
+    style = [line for line in render_ass([], 1920, 1080).splitlines() if line.startswith('Style:')][0]
+    fields = style.split(':', 1)[1].split(',')
+    border_style, outline = fields[15], fields[16]  # Format order: ... Angle, BorderStyle, Outline, Shadow ...
+    assert border_style == '1'
+    assert float(outline) >= 2
