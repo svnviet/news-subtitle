@@ -19,6 +19,7 @@ python -m venv .venv && . .venv/Scripts/activate   # or source .venv/bin/activat
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn app.main:app --reload --port 8100
+# On Windows add: --loop app.loop:selector_loop_factory (see app/loop.py)
 ```
 
 ## Test
